@@ -1,0 +1,13 @@
+README.md
+pyproject.toml
+omreznica/__init__.py
+omreznica/cli.py
+omreznica/kalkulator.py
+omreznica/optimizator.py
+omreznica/tarihe.py
+omreznica.egg-info/PKG-INFO
+omreznica.egg-info/SOURCES.txt
+omreznica.egg-info/dependency_links.txt
+omreznica.egg-info/entry_points.txt
+omreznica.egg-info/top_level.txt
+tests/test_omreznica.py

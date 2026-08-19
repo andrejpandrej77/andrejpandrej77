@@ -1,0 +1,2 @@
+[console_scripts]
+omreznica = omreznica.cli:main
