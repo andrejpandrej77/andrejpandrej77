@@ -97,6 +97,14 @@ class TestOptimizator:
             blok = m.bloki[o.blok]
             assert abs(o.priporocena_moc_kw - blok.max_moc_kw * 1.20) < 0.01
 
+    def test_prihranek_ob_visoki_dogovorjeni_moci(self):
+        m = self._mesecni_izracun()
+        # blok 1 ima max_moc_kw=4.0; dogovorjena je 10 kW -> prihranek = (10 - 4*1.1) * 8.6
+        dogovorjena = {1: 10.0, 2: 10.0, 3: 10.0, 4: 10.0, 5: 10.0}
+        opt = optimizacija_moci(m, varnostni_faktor=1.10, dogovorjena_moc=dogovorjena)
+        blok1 = next(o for o in opt if o.blok == 1)
+        assert blok1.prihranek_eur > 0
+
     def test_predlog_premika_vrne_priporocila(self):
         predlogi = predlog_premika_bremen([], 2.0, mesec=1, dan_v_tednu=0)
         assert len(predlogi) > 0

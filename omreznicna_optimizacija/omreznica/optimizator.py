@@ -33,19 +33,25 @@ class OptimalnaMoc:
     prihranek_eur: float
 
 
-def optimizacija_moci(izracun: MesecniIzracun, varnostni_faktor: float = 1.10) -> List[OptimalnaMoc]:
+def optimizacija_moci(
+    izracun: MesecniIzracun,
+    varnostni_faktor: float = 1.10,
+    dogovorjena_moc: Dict[int, float] | None = None,
+) -> List[OptimalnaMoc]:
     """
     Za vsak blok predlaga optimalno dogovorjeno moč.
 
     Logika:
       - Dogovorjena moč mora biti >= dejanske maksimalne izmerjene moči.
       - Z varnostnim faktorjem (npr. 1.10) pustimo 10 % rezervo.
-      - Primerjamo z obstoječo (dejansko max.) močjo in izračunamo možni prihranek
-        pri znižanju dogovorjene moči za bloke z nizko dejansko porabo.
+      - Prihranek se izračuna kot razlika med obstoječo dogovorjeno močjo in
+        novo optimalno vrednostjo, pomnožena s ceno moči.
 
     Args:
         izracun:          Mesečni izračun omrežnine.
         varnostni_faktor: Multiplikator max. izmerjene moči (priporočeno 1.05–1.20).
+        dogovorjena_moc:  Trenutno dogovorjena moč po blokih {blok: kW}.
+                          Če ni podana, prihranek ni izračunljiv (0.0).
 
     Returns:
         Seznam predlogov optimalne moči po blokih.
@@ -54,9 +60,9 @@ def optimizacija_moci(izracun: MesecniIzracun, varnostni_faktor: float = 1.10) -
     for bn, blok in izracun.bloki.items():
         cm, _ = CENE_BLOKOV[bn]
         opt_moc = blok.max_moc_kw * varnostni_faktor
-        # Prihranek: razlika med obstoječo (dejansko) in optimalno dogovorjeno
-        # pomnožena s ceno moči (primer, ko je bila dogovorjena moč previsoka)
-        prihranek = max(0.0, blok.max_moc_kw - opt_moc) * cm
+        # Prihranek: znižanje dogovorjene moči × cena moči
+        obstojecaa = (dogovorjena_moc or {}).get(bn, opt_moc)
+        prihranek = max(0.0, obstojecaa - opt_moc) * cm
         rezultati.append(OptimalnaMoc(blok=bn, priporocena_moc_kw=round(opt_moc, 2), prihranek_eur=round(prihranek, 2)))
     return rezultati
 
@@ -123,9 +129,13 @@ def predlog_premika_bremen(
     return sorted(predlogi, key=lambda p: -p.prihranek_eur)
 
 
-def povzetek_optimizacije(izracun: MesecniIzracun, varnostni_faktor: float = 1.10) -> str:
+def povzetek_optimizacije(
+    izracun: MesecniIzracun,
+    varnostni_faktor: float = 1.10,
+    dogovorjena_moc: Dict[int, float] | None = None,
+) -> str:
     """Vrni tekstovni povzetek priporočil za optimizacijo."""
-    opt = optimizacija_moci(izracun, varnostni_faktor)
+    opt = optimizacija_moci(izracun, varnostni_faktor, dogovorjena_moc)
     vrstice = [f"\nOPTIMALNA MOČ – {izracun.leto}/{izracun.mesec:02d} (faktor={varnostni_faktor})"]
     vrstice.append(f"{'Blok':>5} | {'Opt. moč kW':>12} | {'Prihranek':>10}")
     vrstice.append("-" * 38)
