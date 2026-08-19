@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Tuple
 
 from .kalkulator import MesecniIzracun, UrniVnos, izracunaj_mesec
-from .tarihe import CENE_BLOKOV, blok_za_uro
+from .tarihe import CENE_BLOKOV, blok_za_uro, casovni_blok
 
 
 # ---------------------------------------------------------------------------
